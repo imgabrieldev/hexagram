@@ -12,14 +12,18 @@ import sys
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# board/ holds the sync's suite, hooks/ the shell hooks that carry logic.
+GROUPS = ("board", "hooks")
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "board"))
+for group in GROUPS:
+    sys.path.insert(0, os.path.join(HERE, group))
 
 loader = unittest.TestLoader()
 suite = unittest.TestSuite()
-for name in sorted(os.listdir(os.path.join(HERE, "board"))):
-    if name.startswith("test_") and name.endswith(".py"):
-        suite.addTests(loader.loadTestsFromName(name[:-3]))
+for group in GROUPS:
+    for name in sorted(os.listdir(os.path.join(HERE, group))):
+        if name.startswith("test_") and name.endswith(".py"):
+            suite.addTests(loader.loadTestsFromName(name[:-3]))
 
 result = unittest.TextTestRunner(verbosity=1).run(suite)
 sys.exit(0 if result.wasSuccessful() else 1)
